@@ -3,12 +3,37 @@ const names = { boot: 'eboot.bin', data: 'toidata_release.l7c' };
 const selected = {};
 const temp = 'toir-fr-PCSG00009';
 let config;
+let dataSizes;
 let root;
 
-function warning(text = '') {
-    $('error').textContent = text;
+function warning(text = '', checks = []) {
+    $('checks').replaceChildren();
+    for (const { name, status, ok } of checks) {
+        const line = document.createElement('p');
+        const file = document.createElement('b');
+        file.textContent = name;
+        line.append(file, ` : ${status}`);
+        line.className = ok ? 'compatible' : 'incompatible';
+        $('checks').append(line);
+    }
+    $('message').textContent = text;
     $('error').hidden = !text;
+    $('hint').hidden = checks.length > 0;
+    $('technical').open = false;
+    $('technical').hidden = !checks.length;
+    $('hashes').textContent = checks.map(({ name, hash }) => `${name}\n${hash}`).join('\n\n');
+    $('copy').hidden = !navigator.clipboard?.writeText;
+    $('copy-status').textContent = '';
 }
+
+$('copy').onclick = async () => {
+    try {
+        await navigator.clipboard.writeText($('hashes').textContent);
+        $('copy-status').textContent = 'Empreintes copiées.';
+    } catch {
+        $('copy-status').textContent = 'Sélectionnez les empreintes ci-dessus pour les copier manuellement.';
+    }
+};
 
 function refresh() {
     for (const [id, file] of Object.entries(selected)) {
@@ -16,7 +41,7 @@ function refresh() {
         label.classList.toggle('chosen', !!file);
         label.querySelector('.choose').textContent = file ? 'Changer' : 'Choisir';
         label.querySelector('small').textContent = file
-            ? `✓ ${file.size.toLocaleString('fr-FR')} octets`
+            ? `${file.size.toLocaleString('fr-FR')} octets`
             : (id === 'boot' ? 'Exécutable du jeu' : 'Données du jeu');
     }
     const data = selected.data;
@@ -25,8 +50,7 @@ function refresh() {
         : !data ? 'Choisissez aussi toidata_release.l7c dans le même dossier.'
         : !selected.boot ? 'Choisissez aussi eboot.bin dans le même dossier.'
         : data.size === config.originalBytes ? 'Première installation · environ 68 Mo à télécharger.'
-        : data.size === config.previous[names.data].octets ? 'Mise à jour depuis la 1.5 · les deux fichiers seront vérifiés.'
-        : 'Version française à vérifier avant de continuer.';
+        : 'Le patcher vérifiera les deux fichiers pour identifier votre version française.';
 }
 
 async function choose(files, origin) {
@@ -44,8 +68,8 @@ async function choose(files, origin) {
             if (id === 'boot' && !config.bootPatch[file.size]) {
                 throw new Error('Taille de eboot.bin non reconnue. Vérifiez que le fichier déchiffré est complet (834 016 ou 1 543 133 octets).');
             }
-            if (id === 'data' && ![config.originalBytes, config.previous[names.data].octets, config.output[names.data].octets].includes(file.size)) {
-                throw new Error(`Taille de toidata_release.l7c non reconnue (${file.size.toLocaleString('fr-FR')} octets). Choisissez le fichier du jeu japonais complet (1 475 397 012 octets) ou du jeu déjà traduit en version 1.5.`);
+            if (id === 'data' && !dataSizes.has(file.size)) {
+                throw new Error(`Taille de toidata_release.l7c non reconnue (${file.size.toLocaleString('fr-FR')} octets). Choisissez le fichier complet du jeu japonais déchiffré ou de votre installation française.`);
             }
             const signature = await file.slice(0, 4).text();
             if (signature !== (id === 'boot' ? 'SCE\0' : 'L7CA')) {
@@ -82,17 +106,13 @@ document.ondrop = event => {
 };
 
 function run(folder) {
-    const worker = new Worker('./worker.js', { type: 'module' });
+    const worker = new Worker('./worker.js?rev=2', { type: 'module' });
     return new Promise((resolve, reject) => {
         let cancelled = false;
         $('cancel').disabled = false;
         worker.onmessage = ({ data }) => {
-            if (cancelled) {
-                if (data.done || data.error) resolve(null);
-                return;
-            }
-            if (data.done) return resolve(data);
-            if (data.error) return reject(new Error(data.error));
+            if (data.done || data.error) return resolve(cancelled ? null : data);
+            if (cancelled) return;
             $('status').textContent = `${data.text} ${data.percent} %`;
             document.querySelector('progress').value = data.percent;
         };
@@ -151,7 +171,8 @@ async function offerFiles(folder, update) {
         const handle = await folder.getFileHandle(name);
         files.push(await handle.getFile());
     }
-    $('summary').textContent = update ? 'Mise à jour 1.5 → 1.6 vérifiée.' : 'Patch 1.6 vérifié. Enregistrez les deux fichiers.';
+    $('summary').textContent = update ? `Mise à jour ${update} → ${config.version} vérifiée.`
+        : `Patch ${config.version} vérifié. Enregistrez les deux fichiers.`;
     if (window.showDirectoryPicker) {
         $('save').hidden = false;
         $('save').onclick = () => saveBoth(files);
@@ -204,7 +225,8 @@ $('apply').onclick = async () => {
         await exclusive(async () => {
             const folder = await root.getDirectoryHandle(temp, { create: true });
             const result = await run(folder);
-            if (result) await offerFiles(folder, result.update);
+            if (result?.error) warning(result.error, result.checks);
+            else if (result) await offerFiles(folder, result.update);
         });
     } catch (e) {
         warning(e instanceof DOMException ? `Stockage temporaire indisponible (${e.name}). Rechargez la page ou utilisez la méthode hors ligne.` : e.message);
@@ -212,6 +234,7 @@ $('apply').onclick = async () => {
         $('sources').disabled = $('selection').hidden = $('apply').hidden = false;
         $('result').hidden = $('running').hidden = true;
         refresh();
+        if (!$('error').hidden) $('feedback').scrollIntoView({ block: 'nearest' });
     }
 };
 
@@ -222,8 +245,10 @@ async function init() {
         return;
     }
     try {
-        config = await (await fetch('./version.json', { cache: 'no-cache' })).json();
-        if (config.version !== '1.6') throw new Error();
+        config = await (await fetch('./version.json?rev=2', { cache: 'no-cache' })).json();
+        dataSizes = new Set([config.originalBytes, config.output[names.data].octets,
+            ...Object.values(config.updates).map(files => files[names.data].octets)]);
+        $('version').textContent = `v${config.version}`;
         root = await navigator.storage.getDirectory();
         await exclusive();
         $('sources').disabled = false;

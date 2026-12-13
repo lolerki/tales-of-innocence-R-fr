@@ -2,6 +2,8 @@
 
 [PS Vita](#ps-vita) · [Vita3K sur PC](#vita3k-pc) · [Vita3K sur Android](#android) · [Mise à jour](#mise-a-jour) · [Dépannage](#depannage)
 
+Vous jouez déjà en français ? [Passez directement à la dernière version](#mise-a-jour) avec les deux fichiers de votre installation.
+
 Pour une première installation, vérifiez que votre copie japonaise du jeu (**PCSG00009**) démarre, puis fermez le jeu. Vous aurez besoin de deux fichiers **complets et déchiffrés** : `eboot.bin` et `toidata_release.l7c`. Gardez une copie des originaux à part.
 
 <a id="android"></a>
@@ -61,7 +63,7 @@ Vita3K fermé, copiez les deux fichiers français dans `ux0/app/PCSG00009/` en r
 <a id="ps-vita"></a>
 ## PS Vita
 
-Vous jouez déjà en français avec la version 1.5 ? Suivez la [procédure de mise à jour](#mise-a-jour) pour utiliser les deux fichiers de `rePatch`.
+Vous jouez déjà en français ? Suivez la [procédure de mise à jour](#mise-a-jour) pour utiliser les deux fichiers de `rePatch`.
 
 ### 1. Récupérer les deux fichiers japonais
 
@@ -118,8 +120,13 @@ ux0:rePatch/PCSG00009/toidata_release.l7c
 <a id="mise-a-jour"></a>
 ## Mettre à jour le patch
 
-- **Depuis la 1.5** : sélectionnez les deux fichiers français de votre installation dans le [patcher web](https://lolerki.github.io/tales-of-innocence-R-fr/patcher/). Sur Vita, prenez-les dans `ux0:rePatch/PCSG00009/` ; sur Vita3K, dans `ux0/app/PCSG00009/`. L’outil vérifie la paire et prépare les deux fichiers de la 1.6. Installez-les comme indiqué pour votre support.
-- **Autres versions, lanceur Windows ou UniPatcher** : utilisez les deux originaux japonais. Chaque version est autonome. Inutile d’installer les versions intermédiaires.
+Le [patcher web](https://lolerki.github.io/tales-of-innocence-R-fr/patcher/) reconnaît **toutes les versions françaises depuis la 1.0**. Vous pouvez sauter autant de mises à jour que nécessaire.
+
+1. Fermez le jeu. Sélectionnez `eboot.bin` et `toidata_release.l7c` de votre installation française dans le patcher. Sur PS Vita, prenez-les dans `ux0:rePatch/PCSG00009/` ; sur Vita3K, dans `ux0/app/PCSG00009/`.
+2. Cliquez sur **Appliquer le patch français**. Le navigateur vérifie les deux fichiers et prépare directement la dernière version.
+3. Enregistrez les deux fichiers à part, puis remplacez les deux anciens dans le même dossier du jeu.
+
+Avec le **lanceur Windows ou UniPatcher**, repartez des deux originaux japonais déchiffrés. Chaque ZIP est autonome.
 
 <a id="windows"></a>
 ## Lanceur Windows 64 bits, hors ligne
@@ -136,4 +143,4 @@ ux0:rePatch/PCSG00009/toidata_release.l7c
 - **Espace insuffisant ou navigateur incompatible** : libérez de l’espace, quittez la navigation privée ou utilisez le lanceur Windows ou UniPatcher. [Guide d’extraction de Vita3K](https://vita3k.org/quickstart#dumping).
 - **Le jeu est toujours en japonais** : vérifiez le dossier de stockage actif et les deux noms de fichiers. Évitez les doubles dossiers `PCSG00009/PCSG00009/`.
 
-Demandez de l’aide sur [Discord](https://discord.gg/9rVbUEspWB) ou [GitHub](https://github.com/lolerki/tales-of-innocence-R-fr/issues/new/choose). Indiquez la version du patch, votre appareil, la version de Vita3K si nécessaire, l’étape et le message exact. Une capture d’écran et les tailles en octets suffisent ; ne partagez pas les fichiers du jeu.
+Demandez de l’aide sur [Discord](https://discord.gg/9rVbUEspWB) ou [GitHub](https://github.com/lolerki/tales-of-innocence-R-fr/issues/new/choose). Indiquez la version du patch, votre appareil, la version de Vita3K si nécessaire, l’étape et le message exact. Si le patcher affiche **Détails techniques**, vous pouvez y copier les empreintes SHA-256 pour aider au diagnostic. Ne partagez pas les fichiers du jeu.

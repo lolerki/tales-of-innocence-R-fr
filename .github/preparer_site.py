@@ -20,11 +20,16 @@ shutil.copyfile(root / 'images/ecran-titre.jpg', site / 'images/ecran-titre.jpg'
 for name in ['index.html', 'style.css', 'version.json', 'patcher.js', 'worker.js']:
     shutil.copyfile(src / name, target / name)
 shutil.copytree(src / 'vendor', target / 'vendor', dirs_exist_ok=True)
+updates = {spec['patch'] for files in config['updates'].values()
+           for spec in files.values() if 'patch' in spec}
+originals = {*config['bootPatch'].values(), 'toidata_release.l7c.xdelta'}
+if updates & originals or updates | originals != config['patches'].keys():
+    raise ValueError('Liste de correctifs incohérente')
 with zipfile.ZipFile(archive) as z:
     for name, spec in config['patches'].items():
         if Path(name).name != name or not name.endswith('.xdelta'):
             raise ValueError(name)
-        patch = (src / name).read_bytes() if name == config['update'] else z.read('patch/' + name)
+        patch = (src / name).read_bytes() if name in updates else z.read('patch/' + name)
         if len(patch) != spec['octets'] or hashlib.sha256(patch).hexdigest() != spec['sha256']:
             raise ValueError(f'Correctif non conforme : {name}')
         (target / 'deltas' / name).write_bytes(patch)

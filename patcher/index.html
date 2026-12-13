@@ -7,8 +7,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Patch français · Tales of Innocence R</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="patcher.js"></script>
+  <link rel="stylesheet" href="style.css?rev=2">
+  <script type="module" src="patcher.js?rev=2"></script>
 </head>
 <body>
   <main>
@@ -16,7 +16,7 @@
       <img src="../images/ecran-titre.jpg" alt="Tales of Innocence R" width="960" height="544">
     </header>
     <article>
-      <div class="topline">Traduction de Lolerki <span>v1.6</span></div>
+      <div class="topline">Traduction de Lolerki <span id="version"></span></div>
       <h1>Patch français</h1>
       <div id="selection">
         <p><strong>Première installation :</strong> choisissez les deux fichiers <strong>déjà déchiffrés</strong> de votre jeu japonais (PCSG00009). Le site ne déchiffre pas le jeu.</p>
@@ -25,9 +25,9 @@
           <p><b>PS Vita (FTP recommandé)</b> : dans VitaShell, appuyez sur <b>START</b> et réglez <b>Bouton SELECT</b> sur <b>FTP</b>. Sur le dossier <code>PCSG00009</code>, choisissez <b>Triangle → Ouvrir décrypté</b> (Open decrypted). Sans quitter ce dossier, appuyez sur <b>SELECT</b> et téléchargez les deux fichiers sur le PC par FTP. <a href="https://github.com/lolerki/tales-of-innocence-R-fr/blob/main/INSTALLATION.md#ps-vita" target="_blank" rel="noopener">Guide FTP et USB</a></p>
         </div>
         <details>
-          <summary>Vous jouez déjà en français avec la version 1.5 ?</summary>
-          <p>Choisissez les deux fichiers du <b>jeu déjà traduit</b> dans <code>ux0/app/PCSG00009/</code> sur Vita3K ou <code>ux0:rePatch/PCSG00009/</code> sur PS Vita. Aucune ancienne archive à télécharger.</p>
-          <p>Pour les versions antérieures à la 1.5, utilisez vos originaux japonais déchiffrés.</p>
+          <summary>Déjà en français ? Mettre à jour depuis n’importe quelle version</summary>
+          <p>Choisissez les deux fichiers du <b>jeu déjà traduit</b> dans <code>ux0/app/PCSG00009/</code> sur Vita3K ou <code>ux0:rePatch/PCSG00009/</code> sur PS Vita.</p>
+          <p>Le patcher reconnaît toutes les versions depuis la 1.0. Il prépare directement la dernière version, sans installation intermédiaire.</p>
         </details>
         <fieldset id="sources" disabled>
           <legend>Fichiers du jeu</legend>
@@ -65,7 +65,19 @@
         <p><b>PS Vita :</b> avec rePatch actif, copiez les deux fichiers français par FTP ou USB dans <code>ux0:rePatch/PCSG00009/</code>. Gardez le jeu japonais installé.</p>
         <button class="secondary" id="finish">Terminer et libérer l’espace temporaire</button>
       </div>
-      <p role="alert" id="error" hidden></p>
+      <div id="feedback">
+        <div role="alert" id="error" hidden>
+          <div id="checks"></div>
+          <p id="message"></p>
+        </div>
+        <details id="technical" hidden>
+          <summary>Détails techniques</summary>
+          <p>Empreintes SHA-256 des fichiers sélectionnés :</p>
+          <pre id="hashes"></pre>
+          <button type="button" class="secondary" id="copy">Copier les empreintes</button>
+          <span id="copy-status" role="status"></span>
+        </details>
+      </div>
     </article>
     <nav aria-label="Aide">
       <a href="https://github.com/lolerki/tales-of-innocence-R-fr/blob/main/INSTALLATION.md" target="_blank" rel="noopener">Guide d’installation</a>

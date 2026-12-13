@@ -16,7 +16,12 @@ function progress(text, value) {
     }
 }
 
-class PatchError extends Error {}
+class PatchError extends Error {
+    constructor(message, checks) {
+        super(message);
+        this.checks = checks;
+    }
+}
 
 function read(file, offset, length) {
     const bytes = reader.readAsArrayBuffer(file.slice(offset, offset + length));
@@ -41,21 +46,41 @@ async function digest(file) {
 
 // La taille seule ne distingue ni un eboot français d'un eboot PC, ni la 1.4 de la 1.6.
 async function identify(config, boot, data) {
+    const versions = Object.entries({ [config.version]: config.output, ...config.updates });
     const bootHash = await digest(boot);
+    // Un même exécutable peut être commun à plusieurs versions françaises.
+    const boots = versions.filter(([, files]) => files[BOOT].sha256 === bootHash)
+        .map(([version]) => version).sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
     if (data.size === config.originalBytes) {
-        if (bootHash === config.output[BOOT].sha256) {
+        if (boots.length) {
             throw new PatchError('Cet eboot.bin est déjà en français. Choisissez les deux originaux japonais ensemble.');
         }
-        return false;
+        return null;
     }
     const dataHash = await digest(data);
-    if (dataHash === config.output[DATA].sha256 && bootHash === config.output[BOOT].sha256) {
-        throw new PatchError('Ces deux fichiers sont déjà en français en version 1.6. Vous pouvez jouer !');
+    const matches = versions.filter(([, files]) => files[DATA].sha256 === dataHash);
+    const version = matches.find(([v]) => boots.includes(v))?.[0] ?? matches[0]?.[0];
+    if (version && boots.includes(version) && version !== config.version) return version;
+
+    const bootOK = version ? boots.includes(version) : boots.length > 0;
+    let bootStatus = boots.length ? `exécutable français reconnu (${boots.join(', ')}).`
+        : 'aucune version française reconnue.';
+    if (version && !bootOK) {
+        bootStatus = `incompatible avec la version ${version}.`;
+        if (boots.length) bootStatus += ` Compatible avec : ${boots.join(', ')}.`;
     }
-    if (dataHash !== config.previous[DATA].sha256 || bootHash !== config.previous[BOOT].sha256) {
-        throw new PatchError('Ces fichiers ne forment pas une paire 1.5 compatible. Reprenez vos deux originaux japonais déchiffrés.');
+    const checks = [
+        { name: BOOT, hash: bootHash, ok: bootOK, status: bootStatus },
+        { name: DATA, hash: dataHash, ok: !!version,
+          status: version ? `version française ${version} reconnue.` : 'aucune version française reconnue.' }
+    ];
+    if (version === config.version && bootOK) {
+        throw new PatchError(`Ces deux fichiers sont déjà en français en version ${version}. Vous pouvez jouer !`, checks);
     }
-    return true;
+    const advice = version ? `Reprenez eboot.bin dans le dossier PCSG00009 créé par le patch ${version}.`
+        : bootOK ? 'Reprenez toidata_release.l7c dans le dossier PCSG00009 créé par le même patch français.'
+        : 'Choisissez les deux fichiers issus de la même installation française.';
+    throw new PatchError(`${advice} Sinon, utilisez vos deux originaux japonais déchiffrés.`, checks);
 }
 
 async function download(config, name, start, end) {
@@ -122,7 +147,7 @@ async function generate(folder, name, source, patch, expected, start, end, local
         progress(`Préparation de ${name}…`, start + (end - start) * written / expected.octets);
     }
     try {
-        // En 1.5, l'exécutable est déjà celui de la 1.6. On le restitue dans la paire.
+        // Restituer aussi l’exécutable lorsqu’il est déjà identique à la cible.
         if (patch) await decode(source, patch, write, local);
         else write(read(source, 0, source.size));
         output.flush();
@@ -167,17 +192,24 @@ onmessage = async ({ data: { cancel, config, boot, data, folder } }) => {
         }
         progress('Vérification des fichiers…', 0);
         const update = await identify(config, boot, data);
-        const bootPatch = update ? null : await download(config, config.bootPatch[boot.size], 0, 3);
-        await generate(folder, BOOT, boot, bootPatch, config.output[BOOT], update ? 20 : 3, update ? 21 : 5);
-        const dataPatch = await download(config, update ? config.update : `${DATA}.xdelta`, update ? 21 : 5, 25);
-        if (update) await generate(folder, DATA, data, dataPatch, config.output[DATA], 25, 100);
-        else await fromJapanese(folder, data, dataPatch, config.output[DATA]);
+        if (update) {
+            const files = config.updates[update];
+            const bootPatch = files[BOOT].patch ? await download(config, files[BOOT].patch, 20, 21) : null;
+            await generate(folder, BOOT, boot, bootPatch, config.output[BOOT], 21, 22);
+            const dataPatch = await download(config, files[DATA].patch, 22, 25);
+            await generate(folder, DATA, data, dataPatch, config.output[DATA], 25, 100);
+        } else {
+            const bootPatch = await download(config, config.bootPatch[boot.size], 0, 3);
+            await generate(folder, BOOT, boot, bootPatch, config.output[BOOT], 3, 5);
+            const dataPatch = await download(config, `${DATA}.xdelta`, 5, 25);
+            await fromJapanese(folder, data, dataPatch, config.output[DATA]);
+        }
         postMessage({ done: true, update });
     } catch (e) {
         let error = 'Traitement interrompu. Gardez cet onglet ouvert ou essayez la méthode hors ligne.';
         if (e instanceof PatchError) error = e.message;
         if (e.name === 'QuotaExceededError') error = 'Espace temporaire insuffisant. Libérez de la place, puis réessayez hors navigation privée.';
         if (e.name === 'NotReadableError') error = 'Un fichier n’est plus accessible. Sélectionnez à nouveau les deux fichiers sur votre appareil.';
-        postMessage({ error });
+        postMessage({ error, checks: e.checks });
     }
 };
