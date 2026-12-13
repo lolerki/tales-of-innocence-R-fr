@@ -1,18 +1,22 @@
 # Tales of Innocence R
 
-Patch de traduction française pour *Tales of Innocence R*.
+Patch de traduction française pour *Tales of Innocence R* sur PS Vita et Vita3K.
 
-## Traduction et tests
+L’histoire est jouable en français jusqu’à la fin. La relecture se poursuit pour affiner la traduction, le naturel des dialogues et la façon de parler de chaque personnage.
 
-L’histoire est jouable en français jusqu’à la fin. J’ai consacré de nombreuses heures à relire et à corriger les dialogues et les scénettes, à retravailler les formulations et le rythme des échanges, en veillant à préserver les nuances du texte et la façon de parler de chaque personnage.
+J’ai testé le patch sur PS Vita, mais je n’ai pas encore effectué de parcours complet pour vérifier le rendu de toutes les scènes.
 
-J’ai testé le patch sur PS Vita, mais je n’ai pas encore effectué un parcours complet sur la console pour vérifier le rendu de toutes les scènes et repérer d’éventuels problèmes d’affichage ou de fonctionnement. Vous pouvez partager vos retours dans les [issues du projet](https://github.com/lolerki/tales-of-innocence-R-fr/issues/new/choose), en précisant la scène concernée et, si possible, avec une capture d’écran.
+## Télécharger et installer
 
-## Télécharger
+**[Appliquer le patch dans le navigateur](https://lolerki.github.io/tales-of-innocence-R-fr/patcher/)** · [Télécharger la dernière version pour une installation hors ligne](https://github.com/lolerki/tales-of-innocence-R-fr/releases/latest)
 
-**[Récupérer la dernière version](https://github.com/lolerki/tales-of-innocence-R-fr/releases)**
+Choisissez votre support pour suivre le guide :
 
-Le choix de l’archive, les prérequis et les consignes d’installation sont indiqués sur la page de chaque version et dans le `LISEZ-MOI.txt` inclus dans le ZIP.
+- **[PS Vita](INSTALLATION.md#ps-vita)** — transfert direct par FTP avec VitaShell (recommandé) ou par USB, puis installation avec rePatch.
+- **[Vita3K sur PC](INSTALLATION.md#vita3k-pc)** — avec le navigateur ou le lanceur Windows.
+- **[Vita3K sur Android](INSTALLATION.md#android)** — directement sur votre téléphone, sans PC.
+
+Vous jouez déjà en français ? [Mettre à jour le patch](INSTALLATION.md#mise-a-jour).
 
 ## Aperçu
 
@@ -22,16 +26,16 @@ Le choix de l’archive, les prérequis et les consignes d’installation sont i
 
 Les autres personnages ont été masqués pour éviter les spoilers.
 
+## Échanger autour de la traduction
+
+Un salon est dédié à la traduction de *Tales of Innocence R* sur [**Discord**](https://discord.gg/9rVbUEspWB). Venez partager vos impressions, signaler une erreur, suggérer une amélioration ou demander de l’aide pour installer le patch !
+
+Vous pouvez aussi [ouvrir un signalement sur GitHub](https://github.com/lolerki/tales-of-innocence-R-fr/issues/new/choose). Précisez la version du patch, votre support et la scène ou l’étape concernée. Une capture d’écran peut aider. Merci de masquer les spoilers.
+
 ## À propos du projet
 
-J’ai commencé ce projet en 2025, seul et sans IA. J’ai extrait les fichiers du jeu et commencé à traduire les premières scènes. Au fil du travail, je me suis rendu compte qu’à mon rythme, traduire le jeu entier serait hors de portée.
+J’ai commencé ce projet en 2025, seul et sans IA. Après avoir extrait les fichiers du jeu et traduit les premières scènes, je me suis rendu compte qu’à mon rythme, traduire le jeu entier serait hors de portée.
 
-En 2026, j’ai commencé à utiliser l’IA pour m’aider à interpréter le japonais, à préparer les premiers jets et à explorer différentes formulations. Le japonais a servi de référence pour le sens, avec l’appui de la traduction anglaise de Life Bottle Productions et de ses notes pour éclaircir le contexte. J’ai repris les propositions scène par scène, en tenant compte des interlocuteurs et de leurs intentions, avant de choisir les formulations françaises. J’ai également testé le patch sur ma PS Vita.
+En 2026, j’ai commencé à utiliser l’IA pour m’aider à interpréter le japonais, à préparer les premiers jets et à explorer différentes formulations. Le japonais est resté ma référence, avec l’appui de la traduction anglaise de Life Bottle Productions et de leurs notes. J’ai repris les textes scène par scène, en tenant compte du contexte, des intentions et de la personnalité de chaque personnage.
 
-## Signaler un problème
-
-Vous pouvez ouvrir un signalement et choisir **Traduction ou texte** ou **Affichage ou installation**. Indiquez la version du patch et le menu ou la scène concernés. Une capture d’écran peut aider. Si votre retour révèle un élément de l’intrigue, signalez le spoiler et masquez le détail dans un bloc repliable. [Ouvrir un signalement](../../issues/new/choose)
-
-## Remerciements
-
-Merci à **Life Bottle Productions** pour leur traduction anglaise, leurs notes et leurs outils, qui m’ont permis de démarrer ce projet. [Projet Life Bottle](https://github.com/lifebottle/Tales-of-Innocence-R)
+Merci à **[Life Bottle Productions](https://github.com/lifebottle/Tales-of-Innocence-R)** pour leur traduction anglaise, leurs notes et leurs outils, qui m’ont permis de démarrer ce projet.

@@ -1,0 +1,47 @@
+{
+  "version": "1.6",
+  "originalBytes": 1475397012,
+  "bootPatch": {
+    "834016": "eboot.bin.xdelta",
+    "1543133": "eboot.bin-pc.xdelta"
+  },
+  "previous": {
+    "toidata_release.l7c": {
+      "octets": 1682264066,
+      "sha256": "a57ecf665784ff8e203203f9f9be0844c0d5584b05e419248b13617567125839"
+    },
+    "eboot.bin": {
+      "octets": 1543133,
+      "sha256": "a96eb9f430e81cde42459624f72110b57d07ac0af97fdff9147dc5b885c381bf"
+    }
+  },
+  "output": {
+    "toidata_release.l7c": {
+      "octets": 1682263042,
+      "sha256": "1fcf86b846f15fbeb7dcc3f87ab6f57cef7b5d454d49fe88269fb96476203819"
+    },
+    "eboot.bin": {
+      "octets": 1543133,
+      "sha256": "a96eb9f430e81cde42459624f72110b57d07ac0af97fdff9147dc5b885c381bf"
+    }
+  },
+  "update": "maj-1.5-1.6.xdelta",
+  "patches": {
+    "eboot.bin-pc.xdelta": {
+      "octets": 12315,
+      "sha256": "c05654fdf36dbb281b5f16b2050603485bb5b54e608ff2ebbb5a03e509545bc9"
+    },
+    "eboot.bin.xdelta": {
+      "octets": 720307,
+      "sha256": "141a4c2e19323ab3e6ed2f471f9691dfaa1c9ac70c1dbc917f39fbe7fb4f0167"
+    },
+    "toidata_release.l7c.xdelta": {
+      "octets": 67659756,
+      "sha256": "a541b5c329b4932ef689eec3c912ad650d81f35d11ec81b5b9d4a1870947b98b"
+    },
+    "maj-1.5-1.6.xdelta": {
+      "octets": 61813,
+      "sha256": "6e3d1b111dddc00aff5d22ba7756bcc1d0eaa17342af0ec062cc22fac9a5217f"
+    }
+  }
+}

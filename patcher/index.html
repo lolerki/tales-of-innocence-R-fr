@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#641d27">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Patch français · Tales of Innocence R</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="patcher.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="../images/ecran-titre.jpg" alt="Tales of Innocence R" width="960" height="544">
+    </header>
+    <article>
+      <div class="topline">Traduction de Lolerki <span>v1.6</span></div>
+      <h1>Patch français</h1>
+      <div id="selection">
+        <p><strong>Première installation :</strong> choisissez les deux fichiers <strong>déjà déchiffrés</strong> de votre jeu japonais (PCSG00009). Le site ne déchiffre pas le jeu.</p>
+        <div class="paths">
+          <p><b>Vita3K sur <a href="https://github.com/lolerki/tales-of-innocence-R-fr/blob/main/INSTALLATION.md#vita3k-pc" target="_blank" rel="noopener">PC</a> ou <a href="https://github.com/lolerki/tales-of-innocence-R-fr/blob/main/INSTALLATION.md#android" target="_blank" rel="noopener">Android</a></b> : fermez le jeu et ouvrez <code>ux0/app/PCSG00009/</code> dans le stockage de Vita3K.</p>
+          <p><b>PS Vita (FTP recommandé)</b> : dans VitaShell, appuyez sur <b>START</b> et réglez <b>Bouton SELECT</b> sur <b>FTP</b>. Sur le dossier <code>PCSG00009</code>, choisissez <b>Triangle → Ouvrir décrypté</b> (Open decrypted). Sans quitter ce dossier, appuyez sur <b>SELECT</b> et téléchargez les deux fichiers sur le PC par FTP. <a href="https://github.com/lolerki/tales-of-innocence-R-fr/blob/main/INSTALLATION.md#ps-vita" target="_blank" rel="noopener">Guide FTP et USB</a></p>
+        </div>
+        <details>
+          <summary>Vous jouez déjà en français avec la version 1.5 ?</summary>
+          <p>Choisissez les deux fichiers du <b>jeu déjà traduit</b> dans <code>ux0/app/PCSG00009/</code> sur Vita3K ou <code>ux0:rePatch/PCSG00009/</code> sur PS Vita. Aucune ancienne archive à télécharger.</p>
+          <p>Pour les versions antérieures à la 1.5, utilisez vos originaux japonais déchiffrés.</p>
+        </details>
+        <fieldset id="sources" disabled>
+          <legend>Fichiers du jeu</legend>
+          <label>
+            <input id="boot" type="file" multiple aria-label="Choisir eboot.bin">
+            <span><b>eboot.bin</b><small>Exécutable du jeu</small></span>
+            <span class="choose">Choisir</span>
+          </label>
+          <label>
+            <input id="data" type="file" multiple aria-label="Choisir toidata_release.l7c">
+            <span><b>toidata_release.l7c</b><small>Données du jeu</small></span>
+            <span class="choose">Choisir</span>
+          </label>
+        </fieldset>
+        <p id="hint" role="status">Sélectionnez les deux fichiers du jeu, pas un ZIP, un .pkg ou un .xdelta.</p>
+        <button id="apply" disabled>Appliquer le patch français</button>
+        <div id="running" hidden>
+          <p role="status" id="status"></p>
+          <progress max="100" value="0" aria-label="Progression"></progress>
+          <button id="cancel" class="secondary">Annuler</button>
+        </div>
+        <noscript>Activez JavaScript ou utilisez une archive hors ligne.</noscript>
+        <p class="note">Traitement local : vos fichiers ne quittent pas votre appareil. Prévoyez environ 4 Go libres et gardez cet onglet ouvert.</p>
+      </div>
+      <div id="result" hidden>
+        <h2 tabindex="-1" id="ready">Les deux fichiers français sont prêts.</h2>
+        <p id="summary"></p>
+        <button id="save" hidden>Enregistrer les deux fichiers dans un dossier</button>
+        <p id="save-status" role="status"></p>
+        <div id="links"></div>
+        <p class="note">Attendez la fin des deux téléchargements. Vérifiez les noms : retirez tout suffixe ajouté par le navigateur, par exemple « (1) ».</p>
+        <h3>Installer la traduction</h3>
+        <p>Fermez le jeu. Conservez une copie des fichiers d’origine.</p>
+        <p><b>Vita3K :</b> remplacez uniquement les deux fichiers dans <code>ux0/app/PCSG00009/</code>.</p>
+        <p><b>PS Vita :</b> avec rePatch actif, copiez les deux fichiers français par FTP ou USB dans <code>ux0:rePatch/PCSG00009/</code>. Gardez le jeu japonais installé.</p>
+        <button class="secondary" id="finish">Terminer et libérer l’espace temporaire</button>
+      </div>
+      <p role="alert" id="error" hidden></p>
+    </article>
+    <nav aria-label="Aide">
+      <a href="https://github.com/lolerki/tales-of-innocence-R-fr/blob/main/INSTALLATION.md" target="_blank" rel="noopener">Guide d’installation</a>
+      <a href="https://github.com/lolerki/tales-of-innocence-R-fr/releases/latest" target="_blank" rel="noopener">Archives hors ligne</a>
+      <a href="https://discord.gg/9rVbUEspWB" target="_blank" rel="noopener">Aide sur Discord</a>
+    </nav>
+    <footer>Traduction non officielle · Avec <a href="https://github.com/kotcrab/xdelta-wasm">xdelta-wasm</a> ·
+      <a href="vendor/credits.txt">Crédits et licences</a></footer>
+  </main>
+</body>
+</html>
