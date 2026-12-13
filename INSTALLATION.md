@@ -123,7 +123,7 @@ ux0:rePatch/PCSG00009/toidata_release.l7c
 Le [patcher web](https://lolerki.github.io/tales-of-innocence-R-fr/patcher/) reconnaît **toutes les versions françaises depuis la 1.0**. Vous pouvez sauter autant de mises à jour que nécessaire.
 
 1. Fermez le jeu. Sélectionnez `eboot.bin` et `toidata_release.l7c` de votre installation française dans le patcher. Sur PS Vita, prenez-les dans `ux0:rePatch/PCSG00009/` ; sur Vita3K, dans `ux0/app/PCSG00009/`.
-2. Cliquez sur **Appliquer le patch français**. Le navigateur vérifie les deux fichiers et prépare directement la dernière version.
+2. Cliquez sur **Appliquer le patch français**. Le navigateur affiche la version détectée et prépare directement la dernière version. Si vous avez conservé un ancien `eboot.bin` français, l’outil le met aussi à jour dès qu’il le reconnaît.
 3. Enregistrez les deux fichiers à part, puis remplacez les deux anciens dans le même dossier du jeu.
 
 Avec le **lanceur Windows ou UniPatcher**, repartez des deux originaux japonais déchiffrés. Chaque ZIP est autonome.

@@ -49,8 +49,8 @@ async function identify(config, boot, data) {
     const versions = Object.entries({ [config.version]: config.output, ...config.updates });
     const bootHash = await digest(boot);
     // Un même exécutable peut être commun à plusieurs versions françaises.
-    const boots = versions.filter(([, files]) => files[BOOT].sha256 === bootHash)
-        .map(([version]) => version).sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+    const bootMatches = versions.filter(([, files]) => files[BOOT].sha256 === bootHash);
+    const boots = bootMatches.map(([version]) => version).sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
     if (data.size === config.originalBytes) {
         if (boots.length) {
             throw new PatchError('Cet eboot.bin est déjà en français. Choisissez les deux originaux japonais ensemble.');
@@ -58,17 +58,16 @@ async function identify(config, boot, data) {
         return null;
     }
     const dataHash = await digest(data);
-    const matches = versions.filter(([, files]) => files[DATA].sha256 === dataHash);
-    const version = matches.find(([v]) => boots.includes(v))?.[0] ?? matches[0]?.[0];
-    if (version && boots.includes(version) && version !== config.version) return version;
-
-    const bootOK = version ? boots.includes(version) : boots.length > 0;
-    let bootStatus = boots.length ? `exécutable français reconnu (${boots.join(', ')}).`
-        : 'aucune version française reconnue.';
-    if (version && !bootOK) {
-        bootStatus = `incompatible avec la version ${version}.`;
-        if (boots.length) bootStatus += ` Compatible avec : ${boots.join(', ')}.`;
+    const dataMatch = versions.find(([, files]) => files[DATA].sha256 === dataHash);
+    const version = dataMatch?.[0];
+    const bootOK = boots.length > 0;
+    if (bootOK && version && !(version === config.version && boots.includes(config.version))) {
+        // Une ancienne installation peut n’avoir remplacé que le .l7c.
+        // Chaque delta doit correspondre à l’empreinte de sa propre source.
+        return { version, boots, bootPatch: bootMatches[0][1][BOOT].patch, dataPatch: dataMatch[1][DATA].patch };
     }
+    const bootStatus = bootOK ? `exécutable français reconnu (${boots.join(', ')}).`
+        : version ? `incompatible avec la version ${version}.` : 'aucune version française reconnue.';
     const checks = [
         { name: BOOT, hash: bootHash, ok: bootOK, status: bootStatus },
         { name: DATA, hash: dataHash, ok: !!version,
@@ -147,9 +146,13 @@ async function generate(folder, name, source, patch, expected, start, end, local
         progress(`Préparation de ${name}…`, start + (end - start) * written / expected.octets);
     }
     try {
-        // Restituer aussi l’exécutable lorsqu’il est déjà identique à la cible.
+        // Restituer les deux fichiers, même si seul l’un des deux doit être modifié.
         if (patch) await decode(source, patch, write, local);
-        else write(read(source, 0, source.size));
+        else {
+            for (let offset = 0; offset < source.size; offset += 8 * block) {
+                write(await chunk(source, offset));
+            }
+        }
         output.flush();
         if (output.getSize() !== expected.octets || hash.digest() !== expected.sha256) {
             throw new PatchError(`La vérification finale de ${name} a échoué. Reprenez les deux fichiers japonais d’origine.`);
@@ -193,10 +196,10 @@ onmessage = async ({ data: { cancel, config, boot, data, folder } }) => {
         progress('Vérification des fichiers…', 0);
         const update = await identify(config, boot, data);
         if (update) {
-            const files = config.updates[update];
-            const bootPatch = files[BOOT].patch ? await download(config, files[BOOT].patch, 20, 21) : null;
+            postMessage({ identified: update });
+            const bootPatch = update.bootPatch ? await download(config, update.bootPatch, 20, 21) : null;
             await generate(folder, BOOT, boot, bootPatch, config.output[BOOT], 21, 22);
-            const dataPatch = await download(config, files[DATA].patch, 22, 25);
+            const dataPatch = update.dataPatch ? await download(config, update.dataPatch, 22, 25) : null;
             await generate(folder, DATA, data, dataPatch, config.output[DATA], 25, 100);
         } else {
             const bootPatch = await download(config, config.bootPatch[boot.size], 0, 3);

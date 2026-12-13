@@ -105,14 +105,30 @@ document.ondrop = event => {
     choose(Array.from(event.dataTransfer.files));
 };
 
+function updateMessage({ version, boots }, verified) {
+    let message = version === config.version ? `Les données sont déjà en version ${version}.`
+        : verified ? `Mise à jour ${version} → ${config.version} vérifiée.`
+        : `Version française ${version} détectée → mise à jour vers la ${config.version}.`;
+    if (!boots.includes(version)) {
+        const status = boots.includes(config.version) ? 'déjà à jour'
+            : verified ? 'mis à jour et vérifié' : 'mise à jour en cours';
+        message += ` eboot.bin (${boots.join(', ')}) : ${status}.`;
+    }
+    return message;
+}
+
 function run(folder) {
-    const worker = new Worker('./worker.js?rev=2', { type: 'module' });
+    const worker = new Worker('./worker.js?rev=3', { type: 'module' });
     return new Promise((resolve, reject) => {
         let cancelled = false;
         $('cancel').disabled = false;
         worker.onmessage = ({ data }) => {
             if (data.done || data.error) return resolve(cancelled ? null : data);
             if (cancelled) return;
+            if (data.identified) {
+                $('hint').textContent = updateMessage(data.identified, false);
+                return;
+            }
             $('status').textContent = `${data.text} ${data.percent} %`;
             document.querySelector('progress').value = data.percent;
         };
@@ -171,7 +187,7 @@ async function offerFiles(folder, update) {
         const handle = await folder.getFileHandle(name);
         files.push(await handle.getFile());
     }
-    $('summary').textContent = update ? `Mise à jour ${update} → ${config.version} vérifiée.`
+    $('summary').textContent = update ? updateMessage(update, true)
         : `Patch ${config.version} vérifié. Enregistrez les deux fichiers.`;
     if (window.showDirectoryPicker) {
         $('save').hidden = false;
